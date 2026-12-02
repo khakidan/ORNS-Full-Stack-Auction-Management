@@ -132,6 +132,10 @@ Written RAW by the app (typed text is never run as a formula). Anyone on staff c
 
 `ticketsOpen`, `ticketsClose`, `auctionDate` (each `YYYY-MM-DD` in Madison, all three set or all blank), `updatedAt`, `updatedBy`. Read and written only by `server/services/keyDatesService.ts`.
 
+### Collection: `donors`, document `system/friendsOfOrns` (server-only)
+
+`donors/<hash of key>`: `key`, `displayName`, `website`, `show`, `sortUnder`, `updatedAt`, `updatedBy`. `system/friendsOfOrns`: `letters` (as published on the last Close), `publishedAt`, `failed`. Both: `server/services/friendsService.ts`.
+
 ### Collection: `volunteers` (server-only)
 
 Volunteer access (`server/services/volunteerService.ts`). Auto-generated document IDs.

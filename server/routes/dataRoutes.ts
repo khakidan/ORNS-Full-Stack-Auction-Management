@@ -13,6 +13,7 @@ import createVolunteerRouter from './volunteerRoutes';
 import createChangesRouter from './changesRoutes';
 import createConfigRouter from './configRoutes';
 import createKeyDatesRouter from './keyDatesRoutes';
+import createDonorRouter from './donorRoutes';
 import createTicketPollRouter from './ticketPollRoutes';
 
 /**
@@ -37,5 +38,6 @@ export default function createDataRouter() {
   router.use(createChangesRouter());
   router.use(createConfigRouter());
   router.use(createKeyDatesRouter());
+  router.use(createDonorRouter());
   return router;
 }

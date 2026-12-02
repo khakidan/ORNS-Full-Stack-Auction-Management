@@ -6,6 +6,13 @@ All notable changes to the **ORNS Charity Auction Manager** will be documented i
 
 ### Added
 
+- **Friends of ORNS: the website lists the last auction's donors** (2026-12-02).
+  - **Donors tab** (Auction Items): every donor on this auction's items, with its website name, an optional link (website only, never on bidder documents), a Sort under letter, and Show, checked unless someone unchecks it. Any staff member can edit; every save is in Action History. Settings last from year to year (Firestore `donors`). Links known from orns.org's 2026 page are filled in (`server/data/friendsOfOrns2026.json`).
+  - **Published only on Close** (`system/friendsOfOrns`). If that fails, the auction still closes, the old list stays, and the Donors tab offers Try again. An empty list never replaces a list.
+  - **Bundles** count each item's own donor.
+  - **`GET /api/public/friends`** (no sign-in): letters, headings, names and links only; null until an auction closes. Drawn by the ORNS Site plugin's `[orns_friends]` (Applications Manager repository).
+  - Backend 1226 -> 1260, frontend 935 -> 939, total 2161 -> 2199.
+
 - **Settings > Key Dates: the website's ticket form follows the auction's dates** (2026-12-01).
   - **What:** Administrators and Full Administrators set when ticket sales open and close, and auction night. The app works out the Auction Tickets form's schedule and its before/after messages from them. Fluent Forms opens and closes the form itself, at 12:00 a.m. and 11:59 p.m. Madison time.
   - **Trial run first:** nothing is written to the website until the server has `TICKET_FORM_SCHEDULE_MODE=write`; the tab shows what would be set beside what the form has now. Writing also needs `orns-auction-app` to have **Manage Forms** on that form.

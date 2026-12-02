@@ -54,6 +54,9 @@ export function useAuctionStatusData(spreadsheetId: string, bidManagementSheet: 
       if (data.count > 0) {
         toast.info(`Automatically checked out ${data.count} non-winning bidders.`);
       }
+      if (data.friendsPublished === null) {
+        toast.warning("The Friends of ORNS page wasn't updated. Go to Auction Items, then Donors, to try again.");
+      }
       return true;
     } catch (e: any) {
       console.error("Error closing auction:", e);

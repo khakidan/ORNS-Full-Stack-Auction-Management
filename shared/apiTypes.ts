@@ -278,7 +278,43 @@ export interface KeyDatesView {
   problem: string | null;
 }
 
+/** One of this auction's donors, and how it appears on the website's Friends of ORNS page. */
+export interface Donor {
+  /** Identifies the donor however its name was typed (donorKey). */
+  key: string;
+  /** As typed on the item. */
+  name: string;
+  displayName: string;
+  /** "" for none. Only for the website: never on anything a bidder gets. */
+  website: string;
+  show: boolean;
+  /** A letter to list it under instead of its own; "" for its own. */
+  sortUnder: string;
+}
+
+export type SaveDonorRequest = Omit<Donor, "name">;
+
+export interface FriendsLetter {
+  letter: string;
+  heading: string;
+  donors: { name: string; website: string }[];
+}
+
+export interface PublishedFriends {
+  publishedAt: string;
+  letters: FriendsLetter[];
+}
+
+export interface FriendsStatus {
+  /** null until the first Close. */
+  publishedAt: string | null;
+  /** The last Close couldn't publish. */
+  failed: boolean;
+}
+
 export interface ApiRequests {
+  "/api/donors/save": SaveDonorRequest;
+  "/api/donors/publish-again": EmptyRequest;
   "/api/key-dates": KeyDates;
   "/api/auction/record-winning-bid": RecordWinningBidRequest;
   "/api/auction/checkout-mark-paid": CheckoutMarkPaidRequest;

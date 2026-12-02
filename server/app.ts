@@ -15,6 +15,7 @@ import createAppsScriptRouter from './routes/appsScriptRoutes';
 import createBugReportRouter from './routes/bugReportRoutes';
 import createSchedulerRouter from './routes/schedulerRoutes';
 import createWebhookRouter from './routes/webhookRoutes';
+import createPublicRouter from './routes/publicRoutes';
 import createVolunteerAuthRouter from './routes/volunteerAuthRoutes';
 
 // Middleware
@@ -122,6 +123,8 @@ app.use("/api/bundle", createBundleRouter());
 app.use("/api/bug-reports", createBugReportRouter());
 // Fluent Forms (no session - its own shared-secret check); same reason.
 app.use("/api/webhooks", createWebhookRouter());
+// What orns.org shows, for its plugin (no session, read-only); same reason.
+app.use("/api/public", createPublicRouter());
 // Cloud Scheduler (no session - its own shared-secret check).
 app.use("/internal", createSchedulerRouter());
 app.use("/api", createBidRouter());

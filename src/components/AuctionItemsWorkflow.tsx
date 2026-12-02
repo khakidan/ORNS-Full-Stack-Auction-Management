@@ -2,6 +2,7 @@ import { useConfig } from "@/context/ConfigContext";
 import { useAuction } from "@/context/AuctionContext";
 import { WorkflowTabsShell } from "@/components/WorkflowTabsShell";
 import AuctionItemsTab from "./AuctionItemsTab";
+import DonorsTab from "./DonorsTab";
 import DocumentCreationTab from "./DocumentCreationTab";
 
 export default function AuctionItemsWorkflow() {
@@ -18,6 +19,7 @@ export default function AuctionItemsWorkflow() {
       defaultTab="auction_items"
       tabs={[
         { value: "auction_items", label: "Auction Items", content: <AuctionItemsTab /> },
+        { value: "donors", label: "Donors", content: <DonorsTab /> },
         { value: "documents", label: "Document & Presentation Creation", content: <DocumentCreationTab /> },
       ]}
     />
