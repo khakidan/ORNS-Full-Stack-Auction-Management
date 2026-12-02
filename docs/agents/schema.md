@@ -128,6 +128,10 @@ Who did what this season (`server/services/actionHistoryRows.ts`). Created by **
 
 Written RAW by the app (typed text is never run as a formula). Anyone on staff can edit this spreadsheet, so Undo never trusts it alone: see Undo Data above, and Firestore `undoneActions/{actionId}` (server-only) records each action already undone, so clearing column M can't make it undoable again. If the spreadsheet isn't set up or a write fails, the row goes to Cloud Logging (`jsonPayload.actionLog`) instead.
 
+### Document: `settings/keyDates` (server-only)
+
+`ticketsOpen`, `ticketsClose`, `auctionDate` (each `YYYY-MM-DD` in Madison, all three set or all blank), `updatedAt`, `updatedBy`. Read and written only by `server/services/keyDatesService.ts`.
+
 ### Collection: `volunteers` (server-only)
 
 Volunteer access (`server/services/volunteerService.ts`). Auto-generated document IDs.

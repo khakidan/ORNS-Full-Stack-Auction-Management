@@ -263,6 +263,13 @@ new website row always starts Pending. Set-up:
     in Cloud Logging: `not-configured` means step 2 is missing, `error`
     carries the reason (a 401 from WordPress means the user or password).
 
+**Ticket form schedule (Settings > Key Dates).** The app sets when the
+Auction Tickets form opens and closes (`server/services/keyDatesService.ts`).
+It needs **Manage Forms** (and View Forms) added to `orns-auction-app` in
+Fluent Forms' Managers, limited to Auction Tickets. Until
+`TICKET_FORM_SCHEDULE_MODE=write` is set on the service it's a trial run:
+it shows what it would set and changes nothing.
+
 **PayPal sweeper schedule (Cloud Scheduler).** The sweeper that checks
 deferred credit-card checkouts against PayPal isn't a timer inside the
 server - with request-based billing, Cloud Run throttles the CPU between

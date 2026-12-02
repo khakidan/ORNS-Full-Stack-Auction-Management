@@ -12,6 +12,7 @@ import createActionHistoryRouter from './actionHistoryRoutes';
 import createVolunteerRouter from './volunteerRoutes';
 import createChangesRouter from './changesRoutes';
 import createConfigRouter from './configRoutes';
+import createKeyDatesRouter from './keyDatesRoutes';
 import createTicketPollRouter from './ticketPollRoutes';
 
 /**
@@ -35,5 +36,6 @@ export default function createDataRouter() {
   router.use(createVolunteerRouter());
   router.use(createChangesRouter());
   router.use(createConfigRouter());
+  router.use(createKeyDatesRouter());
   return router;
 }

@@ -246,7 +246,38 @@ export interface ResolveBugReportRequest {
 export type EmptyRequest = Record<string, never>;
 
 /** Path -> body, for postJson/postJsonOnce. A path not listed here takes any body. */
+/** Settings > Key Dates: days written YYYY-MM-DD in Madison, all three set or all blank. */
+export interface KeyDates {
+  ticketsOpen: string;
+  ticketsClose: string;
+  auctionDate: string;
+}
+
+/** Fluent Forms' own open-and-close schedule; start and end are UTC moments. */
+export interface TicketFormSchedule {
+  enabled: boolean;
+  start: string | null;
+  end: string | null;
+  selectedDays: string[] | null;
+  pendingMsg: string;
+  expiredMsg: string;
+}
+
+/** What GET and POST /api/key-dates answer. */
+export interface KeyDatesView {
+  dates: KeyDates;
+  /** "trial" never changes the website. */
+  mode: "trial" | "write";
+  /** What the dates ask for; null while they're blank. */
+  wanted: TicketFormSchedule | null;
+  /** What the form has now; null if it wasn't or couldn't be read. */
+  current: TicketFormSchedule | null;
+  inSync: boolean;
+  problem: string | null;
+}
+
 export interface ApiRequests {
+  "/api/key-dates": KeyDates;
   "/api/auction/record-winning-bid": RecordWinningBidRequest;
   "/api/auction/checkout-mark-paid": CheckoutMarkPaidRequest;
   "/api/auction/go-live": GoLiveRequest;

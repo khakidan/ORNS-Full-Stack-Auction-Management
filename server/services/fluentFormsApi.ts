@@ -1,5 +1,7 @@
 import { purchaseFromWebhook } from "./fluentFormsWebhookPayload";
 import { TicketPurchase } from "./ticketPurchaseRow";
+import { sameSchedule } from "../utils/ticketFormSchedule";
+import type { TicketFormSchedule } from "../../shared/apiTypes";
 
 /**
  * Reads the "Auction Tickets" form's entries from WordPress's REST API
@@ -152,6 +154,60 @@ export class FluentFormsApi {
     if (response.status !== 200) throw new Error(`Fluent Forms API ${response.status}: ${text.slice(0, 300)}`);
     const first = JSON.parse(text)?.data?.[0];
     return first ? Number(first.id) || 0 : 0;
+  }
+
+  /** The form's open-and-close schedule. Needs the WordPress user to have Manage Forms. */
+  async getSchedule(): Promise<TicketFormSchedule> {
+    const saved = (await this.generalSettings()).generalSettings?.restrictions?.scheduleForm ?? {};
+    return {
+      enabled: saved.enabled === true,
+      start: saved.start || null,
+      end: saved.end || null,
+      selectedDays: Array.isArray(saved.selectedDays) ? saved.selectedDays : null,
+      pendingMsg: saved.pendingMsg ?? "",
+      expiredMsg: saved.expiredMsg ?? "",
+    };
+  }
+
+  /**
+   * Sets the form's schedule and nothing else. Fluent saves its general
+   * settings whole, so this reads them fresh, changes only the schedule and
+   * sends the rest back as it came, then reads back to prove it saved.
+   * Never `POST /forms/{id}`: that renames the form's fields, which the
+   * webhook and the poll read by name.
+   */
+  async setSchedule(schedule: TicketFormSchedule): Promise<void> {
+    const settings = await this.generalSettings();
+    const general = settings.generalSettings;
+    if (!general?.restrictions) throw new Error("The ticket form's settings had no schedule to change.");
+    const body = new URLSearchParams({
+      formSettings: JSON.stringify({
+        ...general,
+        restrictions: { ...general.restrictions, scheduleForm: { ...general.restrictions.scheduleForm, ...schedule } },
+      }),
+    });
+    for (const key of ["advancedValidationSettings", "front_end_entry_view"]) {
+      if (settings[key] !== undefined) body.set(key, JSON.stringify(settings[key]));
+    }
+    const response = await this.fetcher(`${this.baseUrl}/settings/${this.formId}/general`, {
+      method: "POST",
+      headers: { Authorization: this.authorization, Accept: "application/json", "Content-Type": "application/x-www-form-urlencoded" },
+      body: body.toString(),
+      signal: AbortSignal.timeout(30_000),
+    });
+    if (response.status !== 200) throw new Error(`Fluent Forms API ${response.status}: ${(await response.text()).slice(0, 300)}`);
+    if (!sameSchedule(await this.getSchedule(), schedule)) throw new Error("The ticket form's schedule didn't save as sent.");
+  }
+
+  private async generalSettings(): Promise<any> {
+    const response = await this.fetcher(`${this.baseUrl}/settings/${this.formId}/general`, {
+      method: "GET",
+      headers: { Authorization: this.authorization, Accept: "application/json" },
+      signal: AbortSignal.timeout(30_000),
+    });
+    const text = await response.text();
+    if (response.status !== 200) throw new Error(`Fluent Forms API ${response.status}: ${text.slice(0, 300)}`);
+    return JSON.parse(text);
   }
 }
 

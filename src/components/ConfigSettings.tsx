@@ -11,6 +11,7 @@ import AppsScriptVersionsCard from "./AppsScriptVersionsCard";
 import ManualCopyDialog from "./ManualCopyDialog";
 import BugReportsAdmin from "./BugReportsAdmin";
 import UsersAdmin from "./UsersAdmin";
+import KeyDatesCard from "./KeyDatesCard";
 import ActionHistoryAdmin from "./ActionHistoryAdmin";
 import { WorkflowTab, WorkflowTabsShell } from "@/components/WorkflowTabsShell";
 import { useAuction } from "@/context/AuctionContext";
@@ -93,12 +94,13 @@ export default function ConfigSettings() {
     </div>
   );
 
-  // Administrators get Configuration, Users and Action History; the
+  // Administrators get Configuration, Key Dates, Users and Action History; the
   // PayPal, Apps Script and Bug Reports tabs are Full Administrators'
   // (settings.system - the server refuses their routes to anyone else).
   const system = can("settings.system");
   const tabs: WorkflowTab[] = [
     { value: "configuration", label: "Configuration", content: configurationTab },
+    { value: "key_dates", label: "Key Dates", content: <KeyDatesCard /> },
     ...(system ? [
       { value: "paypal", label: "PayPal Integration", content: paypalTab },
       { value: "apps_script", label: "Google Apps Scripts", content: <AppsScriptVersionsCard /> },
