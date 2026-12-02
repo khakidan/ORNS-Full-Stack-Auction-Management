@@ -1,4 +1,4 @@
-import type { KeyDates, KeyDatesView } from "../../shared/apiTypes";
+import type { KeyDates, KeyDatesView, TicketFormSchedule } from "../../shared/apiTypes";
 import { withLock } from "../utils/asyncLock";
 import { sameSchedule, scheduleFor } from "../utils/ticketFormSchedule";
 import { getAdminFirestore } from "./firebaseAdmin";
@@ -11,8 +11,13 @@ import { fluentFormsApiFromEnv } from "./fluentFormsApi";
  * In trial mode (the default) nothing is written to the website: the tab
  * and the log say what would change. TICKET_FORM_SCHEDULE_MODE=write on the
  * server turns writing on, and then only a schedule that differs is sent.
+ *
+ * The form's own schedule is kept (`system/ticketFormOriginal`) before the
+ * app first changes it. Blank dates put it back, once; after that the form
+ * is left alone until dates are saved again.
  */
 const DOC = () => getAdminFirestore().collection("settings").doc("keyDates");
+const ORIGINAL = () => getAdminFirestore().collection("system").doc("ticketFormOriginal");
 const LOCK = "ticket-form-schedule";
 
 const mode = (): KeyDatesView["mode"] => (process.env.TICKET_FORM_SCHEDULE_MODE?.trim() === "write" ? "write" : "trial");
@@ -40,22 +45,38 @@ function problemFrom(error: any): string {
     : "The app couldn't check or update the ticket form on the website. It tries again a few times a day.";
 }
 
+/** The form's schedule from before the app first changed it; null if the app isn't in charge of it now. */
+async function getOriginal(): Promise<TicketFormSchedule | null> {
+  return ((await ORIGINAL().get()).data()?.schedule as TicketFormSchedule | undefined) ?? null;
+}
+
 async function viewOf(dates: KeyDates, write: boolean): Promise<KeyDatesView> {
-  const wanted = scheduleFor(dates);
-  const view: KeyDatesView = { dates, mode: mode(), wanted, current: null, inSync: false, problem: null };
+  const fromDates = scheduleFor(dates);
+  const original = await getOriginal();
+  const wanted = fromDates ?? original;
+  const view: KeyDatesView = { dates, mode: mode(), wanted, restoring: !fromDates && !!original, current: null, inSync: false, problem: null };
   if (!wanted) return view;
   const api = fluentFormsApiFromEnv();
   if (!api) return { ...view, problem: "The server isn't set up to reach the website's forms." };
   try {
     view.current = await api.getSchedule();
     view.inSync = sameSchedule(view.current, wanted);
-    if (write && !view.inSync) {
+    if (!write) return view;
+    if (!view.inSync) {
       if (view.mode === "write") {
+        // Kept before the first change, so there's always something to put back.
+        if (!original) await ORIGINAL().set({ schedule: view.current, savedAt: new Date() });
         await api.setSchedule(wanted);
         view.current = wanted;
         view.inSync = true;
       }
-      console.log(JSON.stringify({ severity: "INFO", ticketFormSchedule: { mode: view.mode, formId: api.formId, start: wanted.start, end: wanted.end } }));
+      console.log(JSON.stringify({ severity: "INFO", ticketFormSchedule: { mode: view.mode, formId: api.formId, restoring: view.restoring, start: wanted.start, end: wanted.end } }));
+    }
+    // Put back: the form is WordPress's own again.
+    if (view.restoring && view.inSync && view.mode === "write") {
+      await ORIGINAL().delete();
+      view.wanted = null;
+      view.restoring = false;
     }
   } catch (error) {
     view.problem = problemFrom(error);
