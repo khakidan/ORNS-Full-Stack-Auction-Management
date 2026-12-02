@@ -11,8 +11,9 @@ All notable changes to the **ORNS Charity Auction Manager** will be documented i
   - **Trial run first:** nothing is written to the website until the server has `TICKET_FORM_SCHEDULE_MODE=write`; the tab shows what would be set beside what the form has now. Writing also needs `orns-auction-app` to have **Manage Forms** on that form.
   - **When it checks:** on every save, and with the website ticket poll (four times a day), which puts back a schedule changed in WordPress. A failure there never stops the poll.
   - **Safety:** only the schedule changes (the rest of the form's settings are sent back as read), it's read back to prove it saved, and the form itself is never saved.
+  - **No dates:** the form's own schedule is kept (Firestore `system/ticketFormOriginal`) before the app first changes it, and clearing the dates puts it back. The app then leaves the form alone until dates are saved again.
   - **Code:** `keyDatesRoutes.ts`, `keyDatesService.ts`, `ticketFormSchedule.ts`, `KeyDatesCard.tsx`. Dates are in Firestore `settings/keyDates`.
-  - Backend 1207 -> 1223, frontend 929 -> 934, total 2136 -> 2157.
+  - Backend 1207 -> 1226, frontend 929 -> 935, total 2136 -> 2161.
 
 ### Changed
 

@@ -142,6 +142,43 @@ describe("write mode", () => {
     expect(site.saves).toBe(0);
   });
 
+  describe("clearing the dates", () => {
+    const BLANK = { ticketsOpen: "", ticketsClose: "", auctionDate: "" };
+    // As the live form 7 answered before the app ever changed it.
+    const original = { enabled: "false", start: "", end: "", selectedDays: ["Monday"], pendingMsg: "Form submission is not started yet.", expiredMsg: "Form submission is now closed." };
+    const schedule = () => site.settings.generalSettings.restrictions.scheduleForm;
+    beforeEach(() => { site.settings.generalSettings.restrictions.scheduleForm = { ...original }; });
+
+    it("puts back what the form had before the app, even after the dates changed", async () => {
+      await post(DATES);
+      await post({ ...DATES, ticketsOpen: "2027-03-05" });
+      const res = await post(BLANK);
+      expect(res.body).toMatchObject({ wanted: null, problem: null, restoring: false });
+      expect(schedule()).toEqual({ ...original, enabled: false });
+      expect(site.saves).toBe(3);
+    });
+
+    it("then leaves WordPress alone, and remembers a new original next time", async () => {
+      await post(DATES);
+      await post(BLANK);
+      site.settings.generalSettings.restrictions.scheduleForm = { ...original, pendingMsg: "Typed by hand" };
+      await request(app).post("/internal/fluent-forms-poll").set("X-Sweeper-Secret", "test-secret");
+      expect(schedule().pendingMsg).toBe("Typed by hand");
+      await post(DATES);
+      await post(BLANK);
+      expect(schedule().pendingMsg).toBe("Typed by hand");
+    });
+
+    it("tries again from the scheduled check when the website couldn't be reached", async () => {
+      await post(DATES);
+      site.refuse = true;
+      expect((await post(BLANK)).body).toMatchObject({ restoring: true, problem: expect.any(String) });
+      site.refuse = false;
+      await request(app).post("/internal/fluent-forms-poll").set("X-Sweeper-Secret", "test-secret");
+      expect(schedule()).toEqual({ ...original, enabled: false });
+    });
+  });
+
   it("reports a save the website ignored, rather than calling it done", async () => {
     site.ignore = true;
     const res = await post(DATES);

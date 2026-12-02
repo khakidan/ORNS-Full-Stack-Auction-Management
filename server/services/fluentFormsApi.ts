@@ -160,7 +160,8 @@ export class FluentFormsApi {
   async getSchedule(): Promise<TicketFormSchedule> {
     const saved = (await this.generalSettings()).generalSettings?.restrictions?.scheduleForm ?? {};
     return {
-      enabled: saved.enabled === true,
+      // Form 7 answered the text "false" for a schedule never turned on (2026-12-01).
+      enabled: saved.enabled === true || saved.enabled === "true",
       start: saved.start || null,
       end: saved.end || null,
       selectedDays: Array.isArray(saved.selectedDays) ? saved.selectedDays : null,
@@ -183,7 +184,7 @@ export class FluentFormsApi {
     const body = new URLSearchParams({
       formSettings: JSON.stringify({
         ...general,
-        restrictions: { ...general.restrictions, scheduleForm: { ...general.restrictions.scheduleForm, ...schedule } },
+        restrictions: { ...general.restrictions, scheduleForm: { ...general.restrictions.scheduleForm, ...schedule, start: schedule.start ?? "", end: schedule.end ?? "", selectedDays: schedule.selectedDays ?? [] } },
       }),
     });
     for (const key of ["advancedValidationSettings", "front_end_entry_view"]) {

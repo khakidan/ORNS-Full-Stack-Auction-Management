@@ -18,7 +18,7 @@ const when = (iso: string | null) =>
   iso ? new Date(iso).toLocaleString("en-US", { timeZone: "America/Chicago", dateStyle: "long", timeStyle: "short" }) : "Not set";
 
 function statusOf(view: KeyDatesView): { label: string; text: string } {
-  if (!view.wanted) return { label: "No dates", text: "Until all three dates are saved, the app leaves the website's form alone." };
+  if (!view.wanted) return { label: "No dates", text: "With no dates, the website's form uses its own settings." };
   if (view.problem) return { label: "Needs attention", text: view.problem };
   if (view.inSync) return { label: "Up to date", text: "The website's form matches these dates." };
   return view.mode === "trial"
@@ -105,7 +105,7 @@ export default function KeyDatesCard() {
           <CardContent className="space-y-4">
             {changed && <p className="text-sm font-medium">Save to see these update for your new dates.</p>}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-              <Schedule title="From these dates" schedule={view.wanted} />
+              <Schedule title={view.restoring ? "Original settings" : "From these dates"} schedule={view.wanted} />
               {view.current && !view.inSync && <Schedule title="On the website now" schedule={view.current} />}
             </div>
           </CardContent>

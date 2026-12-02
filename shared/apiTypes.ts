@@ -268,8 +268,10 @@ export interface KeyDatesView {
   dates: KeyDates;
   /** "trial" never changes the website. */
   mode: "trial" | "write";
-  /** What the dates ask for; null while they're blank. */
+  /** What the dates ask for, or the form's original schedule while `restoring`; null when there's nothing to set. */
   wanted: TicketFormSchedule | null;
+  /** The dates are blank and the original schedule still has to be put back. */
+  restoring: boolean;
   /** What the form has now; null if it wasn't or couldn't be read. */
   current: TicketFormSchedule | null;
   inSync: boolean;

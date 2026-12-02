@@ -19,7 +19,7 @@ vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn(), warning: v
 
 const DATES = { ticketsOpen: "2027-03-01", ticketsClose: "2027-04-10", auctionDate: "2027-04-17" };
 const schedule = { enabled: true, start: "2027-03-01T06:00:00.000Z", end: "2027-04-11T04:59:59.000Z", selectedDays: [], pendingMsg: "On sale March 1.", expiredMsg: "Sales closed." };
-const view = { dates: DATES, mode: "trial", wanted: schedule, current: { ...schedule, enabled: false, pendingMsg: "Last year" }, inSync: false, problem: null as string | null };
+const view = { dates: DATES, mode: "trial", wanted: schedule, restoring: false, current: { ...schedule, enabled: false, pendingMsg: "Last year" }, inSync: false, problem: null as string | null };
 const reply = (body: unknown, status = 200) => ({ ok: status < 400, status, json: async () => body }) as Response;
 
 beforeEach(() => vi.clearAllMocks());
@@ -66,6 +66,12 @@ describe("KeyDatesCard", () => {
     await userEvent.click(screen.getByRole("button", { name: /Save Key Dates/ }));
     await waitFor(() => expect(toast.warning).toHaveBeenCalled());
     expect(screen.getByText("Needs Manage Forms.")).toBeInTheDocument();
+  });
+
+  it("names the original settings while they still have to be put back", async () => {
+    vi.mocked(fetchWithRetry).mockResolvedValue(reply({ ...view, mode: "write", restoring: true }));
+    render(<KeyDatesCard />);
+    expect(await screen.findByRole("region", { name: "Original settings" })).toBeInTheDocument();
   });
 
   it("offers another try when loading fails", async () => {
