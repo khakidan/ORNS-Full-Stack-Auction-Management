@@ -1,6 +1,7 @@
 import { Router, Request, Response, NextFunction } from "express";
 import { runPaypalSweep } from "../services/paypalSweeperJob";
 import { pollTicketPurchasesNow } from "../services/ticketPoll";
+import { syncTicketForm } from "../services/keyDatesService";
 import { AlreadyRunningError } from "../utils/asyncLock";
 import { secretMatches } from "../utils/sharedSecret";
 
@@ -46,8 +47,13 @@ export default function createSchedulerRouter() {
    * The website ticket poll (ROADMAP W5), a few times a day (Cloud
    * Scheduler job `fluent-forms-poll`). 503 until the Fluent Forms API is
    * set up; a run with errors answers 500, so the job's log shows it.
+   *
+   * It also puts the website ticket form's schedule back in line with Key
+   * Dates, in case someone changed it in WordPress (keyDatesService.ts).
+   * That never stops the poll.
    */
   router.post("/fluent-forms-poll", requireSchedulerSecret, async (_req, res, next) => {
+    await syncTicketForm().catch((error) => console.error("[KeyDates] Scheduled check failed:", error?.message || error));
     try {
       const run = await pollTicketPurchasesNow("scheduler");
       if (!run) return res.status(503).json({ error: "The Fluent Forms API isn't set up on the server." });
