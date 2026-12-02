@@ -1,3 +1,4 @@
+import { publishFriendsOnClose } from '../services/friendsService';
 import { Router, Request, Response, NextFunction } from 'express';
 import { fromConfig, BID_MANAGEMENT_FIELDS } from '../middleware/fromConfig';
 import { requirePermission } from '../middleware/requirePermission';
@@ -207,14 +208,16 @@ export default function createBidRouter() {
         console.error("[Volunteers] Couldn't deactivate volunteers on close:", e);
         return 0;
       });
+      // The website's Friends of ORNS list changes here and nowhere else.
+      const friendsPublished = await publishFriendsOnClose(sheets);
       await logAction(req, {
         area: "Bid Management",
         action: "Close auction",
-        summary: `Closed the auction, checked out ${result.count} bidder(s) who won nothing, and ended ${volunteersEnded} volunteer(s)' access`,
+        summary: `Closed the auction, checked out ${result.count} bidder(s) who won nothing, and ended ${volunteersEnded} volunteer(s)' access${friendsPublished === null ? "" : `, and published ${friendsPublished} donor(s) to the Friends of ORNS page`}`,
         notUndoableReason: "the auction only moves forward; reopen it by editing Auction-Status!A2 by hand",
       });
 
-      res.json(result);
+      res.json({ ...result, friendsPublished });
     } catch (error: any) {
       console.error("[Route Error] close-and-cleanup:", error);
       if (error.message.includes("not found")) {

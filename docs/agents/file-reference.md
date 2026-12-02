@@ -28,6 +28,8 @@ This document maps the real layout of the **ORNS Charity Auction Manager** codeb
 │   │   ├── dataRoutes.ts      # Mounts the signed-in routers below under /api (requireAuth once)
 │   │   ├── syncRoutes.ts      #   POST /bidders/sync ("Set Up Bid Management App")
 │   │   ├── sweeperRoutes.ts   #   PayPal sweeper status / run-now
+│   │   ├── donorRoutes.ts     #   GET /donors, POST /donors/save (staff), POST /donors/publish-again (after a failed Close)
+│   │   ├── publicRoutes.ts    #   GET /api/public/friends (no session): the list orns.org shows
 │   │   ├── keyDatesRoutes.ts  #   GET/POST /key-dates (Administrators): auction dates and the website ticket form's schedule
 │   │   ├── configRoutes.ts    #   GET /config (everyone signed in), POST /config (Administrators; PayPal sandbox/live only by Full Administrators)
 │   │   ├── itemRoutes.ts      #   Auction item add / update / bulk-update / delete

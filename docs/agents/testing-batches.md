@@ -63,9 +63,9 @@ npx vitest run src/           # frontend
 
 | Layer | Path | Tests |
 |---|---|---|
-| **Backend** | `server/test/` | **1226 passed** |
-| **Frontend** | `src/` | **935 passed** |
-| **Total** | `npm run test:quiet` | **2161 passed** |
+| **Backend** | `server/test/` | **1260 passed** |
+| **Frontend** | `src/` | **939 passed** |
+| **Total** | `npm run test:quiet` | **2199 passed** |
 
 | Coverage (`npm run test:coverage`, 2026-10-29) | |
 |---|---|
